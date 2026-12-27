@@ -1,0 +1,25 @@
+name: Gold price test
+on: workflow_dispatch
+jobs:
+  price:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch XAUUSD
+        env:
+          TD_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          python3 - << 'PY'
+          import json, os, urllib.request, urllib.parse
+          q = urllib.parse.urlencode({"symbol":"XAU/USD","interval":"5min","outputsize":"3","apikey":os.environ["TD_KEY"]})
+          with urllib.request.urlopen("https://api.twelvedata.com/time_series?"+q) as r:
+              data = json.load(r)
+          print(json.dumps(data)[:500])
+          if "values" in data:
+              v = data["values"][0]
+              msg = f"XAU/USD 5min close: {v['close']} at {v['datetime']}"
+          else:
+              msg = "Data error: " + str(data.get("message", data))[:200]
+          req = urllib.request.Request("https://ntfy.sh/"+os.environ["NTFY_TOPIC"], data=msg.encode(), headers={"Title":"Gold data test"})
+          urllib.request.urlopen(req)
+          PY
