@@ -1,0 +1,11 @@
+name: Test notification
+on: workflow_dispatch
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send test
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          curl -H "Title: XAUUSD Bot" -H "Priority: high" -d "Test notification: the bot is connected" "https://ntfy.sh/$NTFY_TOPIC"
