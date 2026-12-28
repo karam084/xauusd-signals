@@ -1,9 +1,8 @@
 name: XAUUSD signals bot
+
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "5-55/5 23 * * 0-4"
-    - cron: "2-57/5 0-19 * * 1-5"
+
 jobs:
   bot:
     runs-on: ubuntu-latest
